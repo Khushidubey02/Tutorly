@@ -1,0 +1,17 @@
+{
+  "name": "tutorly",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix server --include=dev && npm ci --prefix client --include=dev",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "preview": "npm run build && npm run preview --prefix server",
+    "test": "npm test --prefix server",
+    "test:browser": "node server/browser-test.js",
+    "build:deploy": "npm ci --prefix server --omit=dev && npm ci --prefix client --include=dev && npm run build"
+  }
+}

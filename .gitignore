@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*serviceAccount*.json
+firebase-key.json
+*.log
+.qodo/
+*.pem
+*.key
+*firebase-adminsdk*.json
+*.zip
+coverage/
+.vscode/
+.DS_Store
