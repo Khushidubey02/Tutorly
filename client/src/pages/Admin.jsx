@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Users, GraduationCap, ClipboardList } from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
 export default function Admin() {
@@ -27,18 +28,35 @@ export default function Admin() {
   if (!data) return <p>{error || "Loading reports…"}</p>;
   return (
     <div className="stack">
-      <h1>Administration</h1>
       <section className="stats">
         <div>
-          Registered users<b>{data.userCount}</b>
+          <div className="stat-copy">
+            <span>Registered users</span>
+            <b>{data.userCount}</b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <Users size={20} />
+          </span>
         </div>
         <div>
-          Tutor profiles<b>{data.profiles}</b>
+          <div className="stat-copy">
+            <span>Tutor profiles</span>
+            <b>{data.profiles}</b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <GraduationCap size={20} />
+          </span>
         </div>
         {data.totals.map((t) => (
           <div key={t._id}>
-            {t._id}
-            <b>{t.count}</b>₹{t.paid} test payments
+            <div className="stat-copy">
+              <span>{t._id}</span>
+              <b>{t.count}</b>
+              <small className="stat-sub">₹{t.paid} test payments</small>
+            </div>
+            <span className="stat-icon" aria-hidden="true">
+              <ClipboardList size={20} />
+            </span>
           </div>
         ))}
       </section>

@@ -1,7 +1,16 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { MapPin, Star, MessageCircle } from "lucide-react";
+import {
+  MapPin,
+  Star,
+  MessageCircle,
+  BadgeCheck,
+  Heart,
+  Phone,
+  Lock,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useSubscription } from "../context/SubscriptionContext";
 import api from "../services/api";
 export const modes = {
   online: "Online",
@@ -10,9 +19,11 @@ export const modes = {
 };
 export default function TutorCard({ t, full = false }) {
   const { user, refreshUser } = useAuth();
+  const { canSeePhone } = useSubscription();
   const go = useNavigate();
   const [error, set] = useState("");
   const path = "/tutors/" + t._id;
+  const saved = Boolean(user?.favorites?.includes(t._id));
   async function chat() {
     if (!user) return go("/login", { state: { from: path } });
     try {
@@ -23,11 +34,11 @@ export default function TutorCard({ t, full = false }) {
     }
   }
   return (
-    <article className={"panel stack card " + t.mode}>
+    <article className={"panel stack card tutor-card " + t.mode}>
       <div className="row">
         <span className="badge">{modes[t.mode]}</span>
-        <span className="inline-flex gap-1 items-center">
-          <Star size={16} color="#d68d12" fill="#ffcb55" />
+        <span className="rating-pill">
+          <Star size={14} color="#c98008" fill="#ffcb55" />
           {t.reviewCount
             ? t.rating.toFixed(1) + " (" + t.reviewCount + ")"
             : "New"}
@@ -49,13 +60,18 @@ export default function TutorCard({ t, full = false }) {
               .map((n) => n[0])}
           </span>
         )}
-        <div>
+        <div className="min-w-0">
           <h2>
             <Link to={path}>{t.userId.name}</Link>
           </h2>
           <small>
-            <MapPin size={14} />
-            {t.city} {t.userId.verified && " · Verified"}
+            <MapPin size={13} />
+            <span>{t.city}</span>
+            {t.userId.verified && (
+              <span className="verified-tag">
+                <BadgeCheck size={14} /> Verified
+              </span>
+            )}
           </small>
         </div>
       </div>
@@ -67,42 +83,69 @@ export default function TutorCard({ t, full = false }) {
         ))}
       </div>
       <p className={full ? "" : "line-clamp-2"}>{t.bio}</p>
-      <div className="row mt-auto pt-3 border-t border-black/10">
-        <strong>₹{t.hourlyRate} / hr</strong>
-        {!full && <Link to={path}>View profile →</Link>}
+      <div className="tutor-phone-row">
+        <Phone size={13} aria-hidden="true" />
+        {canSeePhone ? (
+          <span>{t.userId.phone || "Available on request"}</span>
+        ) : (
+          <Link to="/plans" className="locked-feature-link">
+            <span>+91 ••••• •••••</span>
+            <span className="lock-pill">
+              <Lock size={11} /> Unlock
+            </span>
+          </Link>
+        )}
       </div>
-      {user?.role !== "tutor" && (
-        <button onClick={chat}>
-          <MessageCircle size={17} />
-          Message &amp; Negotiate
-        </button>
-      )}
-      {user?.role === "student" && (
-        <button
-          className="light"
-          onClick={async () => {
-            try {
-              await api.put("/account/favorites/" + t._id, {
-                saved: !user.favorites?.includes(t._id),
-              });
-              await refreshUser();
-            } catch (e) {
-              set(e.message);
-            }
-          }}
-        >
-          {user.favorites?.includes(t._id)
-            ? "♥ Saved · Remove"
-            : "♡ Save tutor"}
-        </button>
-      )}
+      <div className="row mt-auto pt-3 border-t border-black/10">
+        <strong className="rate-tag">
+          ₹{t.hourlyRate} <span>/ hr</span>
+        </strong>
+        {!full && (
+          <Link className="profile-link" to={path}>
+            View profile →
+          </Link>
+        )}
+      </div>
+      <div className="tutor-actions">
+        {user?.role !== "tutor" && (
+          <button onClick={chat}>
+            <MessageCircle size={16} />
+            Message &amp; Negotiate
+          </button>
+        )}
+        {user?.role === "student" && (
+          <button
+            className="light save-tutor-btn"
+            aria-label={saved ? "Remove saved tutor" : "Save tutor"}
+            title={saved ? "Saved · Remove" : "Save tutor"}
+            onClick={async () => {
+              try {
+                await api.put("/account/favorites/" + t._id, {
+                  saved: !saved,
+                });
+                await refreshUser();
+              } catch (e) {
+                set(e.message);
+              }
+            }}
+          >
+            <Heart
+              size={16}
+              fill={saved ? "currentColor" : "none"}
+              aria-hidden="true"
+            />
+            <span>{saved ? "Saved" : "Save tutor"}</span>
+          </button>
+        )}
+      </div>
       {full && t.reviews?.length > 0 && (
-        <section>
+        <section className="reviews-block">
           <h3>Student reviews</h3>
           {t.reviews.map((r, i) => (
-            <p className="mt-3" key={i}>
-              ★ {r.stars}/5 · {r.text}
-            </p>
+            <div className="review-item" key={i}>
+              <span className="review-stars">★ {r.stars}/5</span>
+              <p>{r.text}</p>
+            </div>
           ))}
         </section>
       )}

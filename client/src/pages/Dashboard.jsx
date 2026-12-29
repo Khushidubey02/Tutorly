@@ -1,3 +1,4 @@
+import { CalendarClock, Handshake, History, Wallet } from "lucide-react";
 import LessonActions from "../components/LessonActions";
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
@@ -56,32 +57,51 @@ export default function Dashboard() {
   return (
     <div className="stack">
       <div className="row flex-wrap">
-        <h1>Hello, {user.name}</h1>
-        <Link
-          className="btn"
-          to={user.role === "student" ? "/tutors" : "/profile"}
-        >
-          {user.role === "student" ? "Find a tutor" : "Edit teaching profile"}
-        </Link>
+        <h2 className="dash-greeting">Hello, {user.name}</h2>
       </div>
       <section className="stats">
         <div>
-          Upcoming lessons<b>{groups[0][1].length}</b>
+          <div className="stat-copy">
+            <span>Upcoming lessons</span>
+            <b>{groups[0][1].length}</b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <CalendarClock size={20} />
+          </span>
         </div>
         <div>
-          Open offers<b>{groups[1][1].length}</b>
+          <div className="stat-copy">
+            <span>Open offers</span>
+            <b>{groups[1][1].length}</b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <Handshake size={20} />
+          </span>
         </div>
         <div>
-          Past lessons<b>{groups[2][1].length}</b>
+          <div className="stat-copy">
+            <span>Past lessons</span>
+            <b>{groups[2][1].length}</b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <History size={20} />
+          </span>
         </div>
         <div>
-          {user.role === "student" ? "Test payments" : "Test earnings"}
-          <b>
-            ₹
-            {paid
-              .filter((b) => b.status !== "cancelled")
-              .reduce((n, b) => n + b.agreedFee, 0)}
-          </b>
+          <div className="stat-copy">
+            <span>
+              {user.role === "student" ? "Test payments" : "Test earnings"}
+            </span>
+            <b>
+              ₹
+              {paid
+                .filter((b) => b.status !== "cancelled")
+                .reduce((n, b) => n + b.agreedFee, 0)}
+            </b>
+          </div>
+          <span className="stat-icon" aria-hidden="true">
+            <Wallet size={20} />
+          </span>
         </div>
       </section>
       {error}
